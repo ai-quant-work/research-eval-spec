@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-quant.work/schemas/research_run.v0.1.json",
+  "title": "Autonomous Quantitative Research Run Manifest",
+  "type": "object",
+  "required": [
+    "run_id",
+    "schema_version",
+    "created_at",
+    "hypothesis",
+    "causal_boundary",
+    "evaluation",
+    "verdict"
+  ],
+  "properties": {
+    "run_id": { "type": "string", "minLength": 8 },
+    "schema_version": { "type": "string", "const": "0.1.0" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "hypothesis": {
+      "type": "object",
+      "required": ["id", "summary", "universe", "rebalance_cadence"],
+      "properties": {
+        "id": { "type": "string" },
+        "summary": { "type": "string" },
+        "universe": { "type": "string" },
+        "rebalance_cadence": { "type": "string" }
+      }
+    },
+    "causal_boundary": {
+      "type": "object",
+      "required": ["snapshot_id", "revision_policy", "max_observation_cutoff", "integrity_status"],
+      "properties": {
+        "snapshot_id": { "type": "string" },
+        "revision_policy": { "type": "string", "enum": ["immutable_vintage", "as_reported"] },
+        "max_observation_cutoff": { "type": "string", "format": "date-time" },
+        "integrity_status": { "type": "string", "enum": ["verified", "rejected_distortion"] }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "required": ["horizon_start", "horizon_end", "regime_slices", "deterministic_seed"],
+      "properties": {
+        "horizon_start": { "type": "string", "format": "date" },
+        "horizon_end": { "type": "string", "format": "date" },
+        "regime_slices": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "deterministic_seed": { "type": "integer" }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["status", "rationale"],
+      "properties": {
+        "status": { "type": "string", "enum": ["accepted", "falsified", "blocked_causal"] },
+        "rationale": { "type": "string" }
+      }
+    }
+  }
+}
